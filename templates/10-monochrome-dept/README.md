@@ -41,3 +41,8 @@ It also accepts common long-form aliases such as `name`, `brand`, `category`, `p
 The bag posts `{ "items": ["productId|size", ...] }` to `POST /api/checkout`. The server should validate product IDs, selected sizes, quantities, current stock, and current prices against its database, then create a Stripe Checkout Session and return `{ "url": "https://checkout.stripe.com/..." }`.
 
 Never trust client-submitted prices or inventory. The demo catalog is only a visual/interaction fallback; live stock, orders, and checkout require the real DripVault backend to be connected.
+
+
+## Shared Vault City Store Engine
+
+This theme imports `../../engine/storefront.js` for product normalization, API loading with demo fallback, search, category filtering, sorting, size-level inventory, persistent bag storage, shipping totals, and validated Stripe Checkout handoff. Live inventory and payments require compatible server-side `/api/products` and `/api/checkout` endpoints; the server must validate current IDs, sizes, stock, quantities, and prices.
