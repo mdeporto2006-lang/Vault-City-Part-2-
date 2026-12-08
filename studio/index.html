@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b0f"><title>Vault City Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#080b0f;--panel:#10161d;--line:#26313b;--muted:#8997a3;--ice:#8edcff;--white:#eef4f7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:Inter,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.top{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;background:#0b1015;position:sticky;top:0;z-index:5}.brand{font-size:15px;font-weight:900;letter-spacing:.2em}.brand b{color:var(--ice)}.top small{color:var(--muted);letter-spacing:.14em;text-transform:uppercase;font-size:9px}.layout{display:grid;grid-template-columns:340px minmax(0,1fr);min-height:calc(100vh - 66px)}aside{border-right:1px solid var(--line);padding:22px;overflow:auto;max-height:calc(100vh - 66px);position:sticky;top:66px}.section{padding:0 0 20px;margin:0 0 20px;border-bottom:1px solid var(--line)}.eyebrow{font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);margin-bottom:12px}.section h2{font-size:19px;letter-spacing:-.05em;margin:0 0 16px}.field{display:block;margin:12px 0}.field span{display:block;font-size:10px;color:#aebac4;margin-bottom:7px}.field input,.field textarea,.field select{width:100%;background:#080d12;border:1px solid #2b3742;color:var(--white);padding:11px 12px;border-radius:3px;outline:none}.field input:focus,.field textarea:focus{border-color:var(--ice)}.field textarea{resize:vertical;min-height:75px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.colorfield{height:42px;padding:4px!important}.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}.theme{border:1px solid var(--line);background:#0b1117;color:#dce5eb;text-align:left;padding:11px 10px;min-height:68px}.theme strong{display:block;font-size:10px;letter-spacing:.08em}.theme small{display:block;color:var(--muted);font-size:9px;margin-top:6px}.theme.active{border-color:var(--ice);background:#10202a}.actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid #3a4b58;background:#121c24;color:var(--white);padding:11px 13px;font-size:10px;letter-spacing:.1em;text-transform:uppercase}.btn.primary{background:var(--ice);color:#061017;border-color:var(--ice);font-weight:800}.btn.full{width:100%}.note{font-size:10px;line-height:1.6;color:var(--muted)}main{min-width:0;padding:22px 24px 30px}.workhead{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:16px}.workhead h1{font-size:22px;letter-spacing:-.06em;margin:0}.workhead p{font-size:10px;color:var(--muted);margin:5px 0 0}.previewbar{height:43px;background:#10161d;border:1px solid var(--line);border-bottom:0;display:flex;align-items:center;justify-content:space-between;padding:0 13px;color:var(--muted);font-size:9px;letter-spacing:.12em;text-transform:uppercase}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#8de1a8;margin-right:7px}.framewrap{height:calc(100vh - 190px);min-height:520px;border:1px solid var(--line);background:white;overflow:hidden}iframe{width:100%;height:100%;border:0;background:white}.status{font-size:10px;color:#a6b7c2;min-height:15px;margin-top:10px}.mobilehint{display:none}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--line)}main{padding:16px}.framewrap{height:72vh;min-height:500px}.top{padding:0 16px}.mobilehint{display:block}}
+</style></head>
+<body>
+<header class="top"><div class="brand">VAULT <b>CITY</b> / STUDIO</div><small>Storefront customization · V1</small></header>
+<div class="layout">
+<aside>
+ <section class="section"><div class="eyebrow">01 / Start with a theme</div><h2>Choose your storefront</h2><div class="themes" id="themes">
+ <button class="theme active" data-path="/templates/01-liquid-chrome/"><strong>01 · LIQUID CHROME</strong><small>Reflective luxury</small></button>
+ <button class="theme" data-path="/templates/02-aftermarket/"><strong>02 · AFTERMARKET</strong><small>Technical street</small></button>
+ <button class="theme" data-path="/templates/03-archive-zero/"><strong>03 · ARCHIVE ZERO</strong><small>Vintage editorial</small></button>
+ <button class="theme" data-path="/templates/04-redline-supply/"><strong>04 · REDLINE SUPPLY</strong><small>Motorsport culture</small></button>
+ <button class="theme" data-path="/templates/05-form-object/"><strong>05 · FORM / OBJECT</strong><small>Modern minimal</small></button>
+ <button class="theme" data-path="/templates/06-sunfade/"><strong>06 · SUNFADE</strong><small>Coastal vintage</small></button>
+ <button class="theme" data-path="/templates/07-ghost-unit/"><strong>07 · GHOST UNIT</strong><small>Stealth technical</small></button>
+ <button class="theme" data-path="/templates/08-maison-rotation/"><strong>08 · MAISON ROTATION</strong><small>Designer luxury</small></button>
+ <button class="theme" data-path="/templates/09-cult-objects/"><strong>09 · CULT OBJECTS</strong><small>Collectible culture</small></button>
+ <button class="theme" data-path="/templates/10-monochrome-dept/"><strong>10 · MONOCHROME DEPT.</strong><small>Brutalist editorial</small></button>
+ </div></section>
+ <section class="section"><div class="eyebrow">02 / Brand identity</div><h2>Make it yours</h2>
+ <label class="field"><span>Store name</span><input id="storeName" value="YOUR STORE"></label>
+ <label class="field"><span>Announcement bar</span><input id="announcement" value="CURATED FINDS · NEW ROTATION · SHOP NOW"></label>
+ <label class="field"><span>Hero headline</span><input id="headline" value="YOUR NEXT FAVORITE FIND."></label>
+ <label class="field"><span>Hero description</span><textarea id="description">Discover a curated rotation of pieces worth finding. Quality, character, and a point of view.</textarea></label>
+ </section>
+ <section class="section"><div class="eyebrow">03 / Art direction</div><h2>Set the atmosphere</h2>
+ <div class="two"><label class="field"><span>Accent color</span><input class="colorfield" type="color" id="accent" value="#8edcff"></label><label class="field"><span>Page background</span><input class="colorfield" type="color" id="background" value="#090a0c"></label></div>
+ <label class="field"><span>Typography mood</span><select id="typeMood"><option value="Arial,Helvetica,sans-serif">Modern sans</option><option value="Georgia,serif">Editorial serif</option><option value="Impact,Arial,sans-serif">Heavy display</option><option value="monospace">Technical mono</option></select></label>
+ </section>
+ <section class="section"><div class="eyebrow">04 / Your work</div><div class="actions"><button class="btn primary" id="save">Save settings</button><button class="btn" id="reset">Reset</button></div><p class="note">Settings are saved in this browser. This first editor applies live visual overrides to the preview; it does not yet rewrite or publish the selected template.</p><button class="btn full" id="export">Export brand settings (.json)</button><div class="status" id="status" aria-live="polite"></div></section>
+</aside>
+<main>
+ <div class="workhead"><div><h1 id="previewTitle">LIQUID CHROME</h1><p>Live storefront preview · Changes appear as you edit</p></div><span class="mobilehint note">Scroll to preview</span></div>
+ <div class="previewbar"><span><i class="dot"></i>Preview environment</span><span id="previewPath">/templates/01-liquid-chrome/</span></div>
+ <div class="framewrap"><iframe id="preview" title="Live storefront preview" src="/templates/01-liquid-chrome/"></iframe></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fields=["storeName","announcement","headline","description","accent","background","typeMood"];
+let selected="/templates/01-liquid-chrome/";
+let frameReady=false;
+const getSettings=()=>Object.fromEntries(fields.map(id=>[id,$(id).value]));
+function setStatus(message){$("status").textContent=message}
+function inject(){
+ const doc=$("preview").contentDocument;
+ if(!doc||!doc.body)return;
+ const style=doc.getElementById("vc-studio-overrides")||doc.createElement("style");
+ style.id="vc-studio-overrides";
+ const s=getSettings();
+ style.textContent=`
+ :root{--vc-studio-accent:${s.accent};--vc-studio-bg:${s.background}}
+ body{background:${s.background}!important;font-family:${s.typeMood}!important}
+ a,.eyebrow,.tag,.link,.brand,.wordmark span{color:${s.accent}!important}
+ button,.filter.active,.cta,.checkout{border-color:${s.accent}!important}
+ .filter.active,.cta,.checkout{background:${s.accent}!important;color:#071017!important}
+ .topline,.ticker{border-color:${s.accent}55!important}
+ `;
+ doc.head.appendChild(style);
+ const logo=doc.querySelector(".wordmark,.logo,.brand");
+ if(logo&&s.storeName.trim())logo.textContent=s.storeName.trim();
+ const heading=doc.querySelector(".hero h1,h1");
+ if(heading&&s.headline.trim())heading.textContent=s.headline.trim();
+ const paragraph=doc.querySelector(".hero p");
+ if(paragraph&&s.description.trim())paragraph.textContent=s.description.trim();
+ const announcement=doc.querySelector(".topline");
+ if(announcement&&s.announcement.trim())announcement.textContent=s.announcement.trim();
+}
+function loadTheme(path){
+ selected=path;
+ const button=[...document.querySelectorAll(".theme")].find(b=>b.dataset.path===path);
+ document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("active",b===button));
+ const name=button?.querySelector("strong")?.textContent||"STOREFRONT";
+ $("previewTitle").textContent=name;
+ $("previewPath").textContent=path;
+ frameReady=false;
+ $("preview").src=path;
+ setStatus("Loading "+name+"…");
+}
+$("preview").addEventListener("load",()=>{frameReady=true;inject();setStatus("Preview ready. Your edits are live.")});
+document.querySelectorAll(".theme").forEach(button=>button.addEventListener("click",()=>loadTheme(button.dataset.path)));
+fields.forEach(id=>$(id).addEventListener("input",()=>{if(frameReady)inject()}));
+$("save").addEventListener("click",()=>{try{localStorage.setItem("vc-studio-settings",JSON.stringify({theme:selected,...getSettings()}));setStatus("Settings saved in this browser.")}catch{setStatus("Could not save settings in this browser.")}});
+$("reset").addEventListener("click",()=>{localStorage.removeItem("vc-studio-settings");$("storeName").value="YOUR STORE";$("announcement").value="CURATED FINDS · NEW ROTATION · SHOP NOW";$("headline").value="YOUR NEXT FAVORITE FIND.";$("description").value="Discover a curated rotation of pieces worth finding. Quality, character, and a point of view.";$("accent").value="#8edcff";$("background").value="#090a0c";$("typeMood").value="Arial,Helvetica,sans-serif";loadTheme("/templates/01-liquid-chrome/");setStatus("Studio settings reset.")});
+$("export").addEventListener("click",()=>{const data={theme:selected,...getSettings(),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="vault-city-brand-settings.json";a.click();URL.revokeObjectURL(url);setStatus("Brand settings exported.")});
+try{const saved=JSON.parse(localStorage.getItem("vc-studio-settings")||"null");if(saved){fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});if(saved.theme){selected=saved.theme;document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("active",b.dataset.path===selected));$("previewTitle").textContent=[...document.querySelectorAll(".theme")].find(b=>b.dataset.path===selected)?.querySelector("strong")?.textContent||"STOREFRONT";$("previewPath").textContent=selected;$("preview").src=selected}}}catch{}
+</script>
+</body></html>
