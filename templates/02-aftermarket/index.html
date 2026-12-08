@@ -23,29 +23,50 @@
 </main>
 <footer class="wrap footer"><a class="logo" href="#">DRIP<b>VAULT</b></a><span>Aftermarket / System 002</span><span>© <span id="year"></span> DripVault</span></footer>
 <div class="drawer" id="drawer"><div class="shade" id="shade"></div><aside class="panel" role="dialog" aria-modal="true" aria-label="Shopping bag"><div class="panelhead"><h3>Your bag · <span id="bagCount2">0</span></h3><button class="close" id="closeBag">Close</button></div><div class="items" id="items"></div><div class="totals" id="totals"></div></aside></div><div class="toast" id="toast" role="status"></div>
-<script>
+<script type="module">
+import * as Store from "../../engine/storefront.js";
 const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
-const demo=[
+const DEMO=[
 {id:21,n:'Chrome logo zip hoodie',b:'DripVault Select',c:'Tops',cond:'Deadstock',p:112,was:160,img:'',sizes:[{s:'M',q:2},{s:'L',q:1},{s:'XL',q:0}]},
-{id:22,n:'Technical shell jacket',b:'Northline',c:'Outerwear',cond:'Like new',p:188,r:260,img:'',sizes:[{s:'M',q:1},{s:'L',q:1}]},
-{id:23,n:'Archive graphic tee',b:'Signal Dept.',c:'Tops',cond:'Gently worn',p:54,r:78,img:'',sizes:[{s:'S',q:1},{s:'M',q:1},{s:'L',q:1}]},
-{id:24,n:'Washed utility cargos',b:'Field Unit',c:'Bottoms',cond:'Like new',p:86,r:140,img:'',sizes:[{s:'30',q:1},{s:'32',q:2}]},
-{id:25,n:'Retro runner sneakers',b:'Vector Sport',c:'Sneakers',cond:'Deadstock',p:154,r:210,img:'',sizes:[{s:'US 9',q:1},{s:'US 10',q:1},{s:'US 11',q:0}]},
-{id:26,n:'Reflective panel cap',b:'DripVault Select',c:'Headwear',cond:'Deadstock',p:38,r:55,img:'',sizes:[{s:'One size',q:3}]}
+{id:22,n:'Technical shell jacket',b:'Northline',c:'Outerwear',cond:'Like new',p:188,was:260,img:'',sizes:[{s:'M',q:1},{s:'L',q:1}]},
+{id:23,n:'Archive graphic tee',b:'Signal Dept.',c:'Tops',cond:'Gently worn',p:54,was:78,img:'',sizes:[{s:'S',q:1},{s:'M',q:1},{s:'L',q:1}]},
+{id:24,n:'Washed utility cargos',b:'Field Unit',c:'Bottoms',cond:'Like new',p:86,was:140,img:'',sizes:[{s:'30',q:1},{s:'32',q:2}]},
+{id:25,n:'Retro runner sneakers',b:'Vector Sport',c:'Sneakers',cond:'Deadstock',p:154,was:210,img:'',sizes:[{s:'US 9',q:1},{s:'US 10',q:1},{s:'US 11',q:0}]},
+{id:26,n:'Reflective panel cap',b:'DripVault Select',c:'Headwear',cond:'Deadstock',p:38,was:55,img:'',sizes:[{s:'One size',q:3}]}
 ];
-let catalog=[],cat='All',chosen={},bag=JSON.parse(localStorage.getItem('aftermarket-bag')||'[]'),shipping={shipFlat:8,freeOver:150};
-function normalize(p){if(!p||!Number.isFinite(Number(p.id))||!(Number(p.p)>0))return null;let sizes=Array.isArray(p.sizes)?p.sizes:[{s:p.s||'One size',q:p.sold?0:1}];return {...p,id:Number(p.id),p:Number(p.p),sizes:sizes.map(x=>({s:String(x.s||'One size'),q:Math.max(0,Number(x.q)||0)}))}}
-function qty(p,s){return p.sizes.find(x=>x.s===s)?.q||0}function sizeFor(p){return chosen[p.id]||p.sizes.find(x=>x.q>0)?.s||p.sizes[0]?.s||'One size'}
+let catalog=[],cat='All',chosen={},bag=Store.readBag('vc-aftermarket-bag'),shipping=Store.DEFAULT_SHIPPING;
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(){let term=$('search').value.trim().toLowerCase(),list=catalog.filter(p=>(cat==='All'||p.c===cat)&&p.sizes.some(x=>x.q>0)&&(!term||[p.n,p.b,p.c,p.cond].join(' ').toLowerCase().includes(term)));list.sort((a,b)=>$('sort').value==='low'?a.p-b.p:$('sort').value==='high'?b.p-a.p:(Number(a.d)||0)-(Number(b.d)||0));$('count').textContent=list.length+' items available';$('products').innerHTML=list.length?list.map(p=>{let s=sizeFor(p),inBag=bag.some(x=>x.id===p.id&&x.size===s);return '<article class="product"><div class="visual">'+(p.img?'<img loading="lazy" src="'+esc(p.img)+'" alt="'+esc(p.n)+'">':'<div class="glyph">'+esc((p.b||p.n).split(/\\s+/).map(x=>x[0]).join('').slice(0,3))+'</div>')+'<span class="stock">IN ROTATION</span></div><div class="details"><div class="meta"><span>'+esc(p.b||'Selected')+'</span><span>'+esc(p.cond||'Curated')+'</span></div><div class="pname">'+esc(p.n)+'</div><div class="sizes">'+p.sizes.map(x=>'<button class="size '+(x.s===s?'active':'')+'" data-size="'+esc(x.s)+'" data-id="'+p.id+'" '+(!x.q?'disabled':'')+'>'+esc(x.s)+'</button>').join('')+'</div><div class="buyrow"><div><span class="price">'+fmt(p.p)+'</span>'+(p.was||p.r?'<span class="old">'+fmt(p.was||p.r)+'</span>':'')+'</div><button class="add" data-add="'+p.id+'">'+(inBag?'In bag':'Add +')+'</button></div></div></article>'}).join(''):'<p class="empty">No pieces found. Change your filters and try again.</p>';drawBag()}
-function save(){localStorage.setItem('aftermarket-bag',JSON.stringify(bag))}
-function drawBag(){let rows=bag.map(x=>({...x,p:catalog.find(p=>p.id===x.id)})).filter(x=>x.p&&qty(x.p,x.size)>0);bag=rows.map(x=>({id:x.id,size:x.size}));save();let sub=rows.reduce((s,x)=>s+x.p.p,0),ship=sub===0||sub>=shipping.freeOver?0:shipping.shipFlat;$('bagCount').textContent=bag.length;$('bagCount2').textContent=bag.length;$('items').innerHTML=rows.length?rows.map(x=>'<div class="item"><div class="thumb">DV</div><div><b>'+esc(x.p.n)+'</b><div style="color:#8da0aa;margin-top:5px">Size '+esc(x.size)+'</div><button class="remove" data-remove="'+x.id+'" data-rsize="'+esc(x.size)+'">Remove</button></div><b>'+fmt(x.p.p)+'</b></div>').join(''):'<p class="empty">Your bag is empty.<br>Go find your next piece.</p>';$('totals').innerHTML='<div class="totalrow"><span>Subtotal</span><b>'+fmt(sub)+'</b></div><div class="totalrow"><span>Shipping</span><b>'+(sub?(ship?'$'+shipping.shipFlat+' estimated':'Free'):'—')+'</b></div><div class="totalrow" style="font-size:15px;color:#fff"><b>Total</b><b>'+fmt(sub+ship)+'</b></div><button class="checkout" id="checkout" '+(!rows.length?'disabled':'')+'>Continue to checkout</button><p id="checkoutMsg" style="font-size:10px;color:#94a7b2;line-height:1.5"></p>'}
+function sizeFor(p){return chosen[p.id]||Store.availableSizes(p)[0]?.s||p.sizes[0]?.s||'One size'}
+function render(){
+ const filtered=Store.filterProducts(Store.searchProducts(catalog,$('search').value),{category:cat,inStock:true});
+ const sortMap={low:'price-low',high:'price-high',new:'newest'};
+ const list=Store.sortProducts(filtered,sortMap[$('sort').value]||'newest');
+ $('count').textContent=list.length+' items available';
+ $('products').innerHTML=list.length?list.map(p=>{
+  const size=sizeFor(p),key=Store.bagKey(p.id,size),inBag=bag.includes(key);
+  return '<article class="product"><div class="visual">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'<div class="glyph">'+esc((p.brand||p.name).split(/\\s+/).map(x=>x[0]).join('').slice(0,3))+'</div>')+'<span class="stock">IN ROTATION</span></div><div class="details"><div class="meta"><span>'+esc(p.brand)+'</span><span>'+esc(p.condition)+'</span></div><div class="pname">'+esc(p.name)+'</div><div class="sizes">'+p.sizes.map(x=>'<button class="size '+(x.s===size?'active':'')+'" data-size="'+esc(x.s)+'" data-id="'+esc(p.id)+'" '+(!x.q?'disabled':'')+'>'+esc(x.s)+'</button>').join('')+'</div><div class="buyrow"><div><span class="price">'+fmt(p.price)+'</span>'+(p.compareAt?'<span class="old">'+fmt(p.compareAt)+'</span>':'')+'</div><button class="add" data-add="'+esc(p.id)+'">'+(inBag?'In bag':'Add +')+'</button></div></div></article>'
+ }).join(''):'<p class="empty">No pieces found. Change your filters and try again.</p>';
+ drawBag();
+}
+function save(){bag=Store.writeBag(bag,'vc-aftermarket-bag')}
+function drawBag(){
+ bag=Store.cleanBag(bag,catalog);save();
+ const totals=Store.bagTotals(bag,catalog,shipping),lines=totals.lines;
+ $('bagCount').textContent=bag.length;$('bagCount2').textContent=bag.length;
+ $('items').innerHTML=lines.length?lines.map(x=>'<div class="item"><div class="thumb">DV</div><div><b>'+esc(x.product.name)+'</b><div style="color:#8da0aa;margin-top:5px">Size '+esc(x.size)+'</div><button class="remove" data-remove="'+esc(x.product.id)+'" data-rsize="'+esc(x.size)+'">Remove</button></div><b>'+fmt(x.price)+'</b></div>').join(''):'<p class="empty">Your bag is empty.<br>Go find your next piece.</p>';
+ $('totals').innerHTML='<div class="totalrow"><span>Subtotal</span><b>'+fmt(totals.subtotal)+'</b></div><div class="totalrow"><span>Shipping</span><b>'+(totals.subtotal?(totals.shipping?fmt(totals.shipping)+' estimated':'Free'):'—')+'</b></div><div class="totalrow" style="font-size:15px;color:#fff"><b>Total</b><b>'+fmt(totals.total)+'</b></div><button class="checkout" id="checkout" '+(!lines.length?'disabled':'')+'>Continue to checkout</button><p id="checkoutMsg" style="font-size:10px;color:#94a7b2;line-height:1.5"></p>';
+}
 function notify(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1700)}
-$('cats').onclick=e=>{let b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render()};$('search').oninput=render;$('sort').onchange=render;$('focusSearch').onclick=()=>$('search').focus();
-$('products').onclick=e=>{let s=e.target.closest('[data-size]');if(s){chosen[s.dataset.id]=s.dataset.size;render();return}let a=e.target.closest('[data-add]');if(a){let p=catalog.find(x=>x.id===Number(a.dataset.add)),size=sizeFor(p),i=bag.findIndex(x=>x.id===p.id&&x.size===size);if(i>=0)bag.splice(i,1);else bag.push({id:p.id,size});save();render();notify(i>=0?'Removed from bag':'Added to bag')}};
-$('openBag').onclick=()=>{$('drawer').classList.add('open')};function close(){ $('drawer').classList.remove('open') }$('closeBag').onclick=close;$('shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-$('items').onclick=e=>{let r=e.target.closest('[data-remove]');if(!r)return;bag=bag.filter(x=>!(x.id===Number(r.dataset.remove)&&x.size===r.dataset.rsize));render()};
-$('totals').onclick=async e=>{if(e.target.id!=='checkout')return;let b=e.target,m=$('checkoutMsg');b.disabled=true;b.textContent='Connecting…';try{let r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:bag.map(x=>x.id+'|'+x.size)})}),d=await r.json();if(r.ok&&d.url&&/^https:\\/\\/checkout\\.stripe\\.com\\//.test(d.url)){location.href=d.url;return}m.textContent=d.error||'Checkout is not connected in this preview.'}catch(e){m.textContent='Connect the DripVault checkout API to enable live payment.'}b.disabled=false;b.textContent='Continue to checkout'};
-async function load(){try{let r=await fetch('/api/products',{cache:'no-store'}),d=await r.json();if(!r.ok||!Array.isArray(d.products))throw Error('API not ready');catalog=d.products.map(normalize).filter(Boolean);if(d.shipping)shipping={...shipping,...d.shipping}}catch(e){catalog=demo.map(normalize).filter(Boolean)}render()}
+$('cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===b));render()};
+$('search').oninput=render;$('sort').onchange=render;$('focusSearch').onclick=()=>$('search').focus();
+$('products').onclick=e=>{
+ const s=e.target.closest('[data-size]');if(s){chosen[s.dataset.id]=s.dataset.size;render();return}
+ const a=e.target.closest('[data-add]');if(a){const p=catalog.find(x=>x.id===a.dataset.add);if(!p)return;const key=Store.bagKey(p.id,sizeFor(p));const wasInBag=bag.includes(key);bag=wasInBag?bag.filter(x=>x!==key):Store.addToBag(bag,p,sizeFor(p));save();render();notify(wasInBag?'Removed from bag':'Added to bag')}
+};
+$('openBag').onclick=()=>$('drawer').classList.add('open');function close(){$('drawer').classList.remove('open')}
+$('closeBag').onclick=close;$('shade').onclick=close;document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+$('items').onclick=e=>{const r=e.target.closest('[data-remove]');if(!r)return;const key=Store.bagKey(r.dataset.remove,r.dataset.rsize);bag=bag.filter(x=>x!==key);save();render()};
+$('totals').onclick=async e=>{if(e.target.id!=='checkout')return;const b=e.target,m=$('checkoutMsg');b.disabled=true;b.textContent='Connecting…';try{const url=await Store.startCheckout(bag);location.href=url}catch(err){m.textContent=err.message||'Checkout is not connected in this preview.';b.disabled=false;b.textContent='Continue to checkout'}};
+async function load(){const store=await Store.loadStore({fallback:DEMO});catalog=store.products;shipping=store.shipping;render()}
 $('year').textContent=new Date().getFullYear();load();
 </script></body></html>
