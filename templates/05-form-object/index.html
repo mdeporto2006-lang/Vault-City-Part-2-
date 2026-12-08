@@ -13,9 +13,9 @@
 <section class="wrap" id="statement"><div class="statement"><div><div class="eyebrow">The design code / 005</div><h2>ONLY WHAT<br>MATTERS.</h2></div><p>We strip away the noise so the product can speak. Clear condition, precise sizing, transparent pricing, and a considered edit of pieces worth keeping in rotation.</p></div></section></main>
 <footer class="wrap footer"><a class="logo" href="#">FORM / OBJECT</a><span>DripVault design study / 005</span><span>© <span id="year"></span> DripVault</span></footer>
 <div class="drawer" id="drawer"><div class="shade" id="shade"></div><aside class="panel" role="dialog" aria-modal="true" aria-label="Shopping bag"><div class="panelhead"><h3>Your bag · <span id="bagCount2">0</span></h3><button class="close" id="closeBag">Close</button></div><div class="items" id="items"></div><div class="totals" id="totals"></div></aside></div><div class="toast" id="toast" role="status"></div>
-<script>
-const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
-const demo=[
+<script type="module">
+import * as Store from "../../engine/storefront.js";
+const CFG={"count":"count","bag1":"bagCount","bag2":"bagCount2","items":"items","totals":"totals","drawer":"drawer","open":"openBag","close":"closeBag","shade":"shade","toast":"toast","focus":"focusSearch","year":"year"},MODE="classic",STORAGE="vc-form-object-bag",DEMO=[
 {id:51,n:'Minimal heavyweight cotton tee',b:'Form / Object',c:'Tops',cond:'New with tags',p:54,was:72,img:'',sizes:[{s:'S',q:2},{s:'M',q:2},{s:'L',q:1},{s:'XL',q:0}]},
 {id:52,n:'Structured utility overshirt',b:'Object Standard',c:'Outerwear',cond:'Excellent',p:142,was:185,img:'',sizes:[{s:'M',q:1},{s:'L',q:1},{s:'XL',q:1}]},
 {id:53,n:'Straight-leg technical trouser',b:'Form / Object',c:'Bottoms',cond:'Like new',p:110,was:148,img:'',sizes:[{s:'30',q:1},{s:'32',q:2},{s:'34',q:1}]},
@@ -23,17 +23,51 @@ const demo=[
 {id:55,n:'Modular zip pocket vest',b:'Form / Object',c:'Outerwear',cond:'Excellent',p:126,was:160,img:'',sizes:[{s:'S',q:1},{s:'M',q:1},{s:'L',q:0}]},
 {id:56,n:'Sculpted everyday cap',b:'Object Standard',c:'Headwear',cond:'Deadstock',p:38,was:52,img:'',sizes:[{s:'One size',q:3}]}
 ];
-let catalog=[],cat='All',chosen={},bag=JSON.parse(localStorage.getItem('form-object-bag')||'[]'),shipping={shipFlat:8,freeOver:150};
-function normalize(p){if(!p||!Number.isFinite(Number(p.id))||!(Number(p.p)>0))return null;const sizes=Array.isArray(p.sizes)?p.sizes:[{s:p.s||'One size',q:p.sold?0:1}];return {...p,id:Number(p.id),p:Number(p.p),sizes:sizes.map(x=>({s:String(x.s||'One size'),q:Math.max(0,Number(x.q)||0)}))}}
-function available(p){return p.sizes.reduce((n,s)=>n+s.q,0)}
-function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
-function save(){localStorage.setItem('form-object-bag',JSON.stringify(bag));renderBag()}
-function filtered(){let q=$('search').value.trim().toLowerCase(),a=catalog.filter(p=>(cat==='All'||p.c===cat)&&[p.n,p.b,p.c,p.cond].join(' ').toLowerCase().includes(q));let s=$('sort').value;if(s==='low')a.sort((x,y)=>x.p-y.p);if(s==='high')a.sort((x,y)=>y.p-x.p);return a}
-function render(){let a=filtered();$('count').textContent=a.length+' objects / '+a.filter(available).length+' in stock';$('products').innerHTML=a.length?a.map(p=>{let sizes=p.sizes.map(x=>'<button class="size '+(chosen[p.id]===x.s?'active':'')+'" data-size="'+encodeURIComponent(x.s)+'" data-id="'+p.id+'" '+(!x.q?'disabled':'')+'>'+esc(x.s)+'</button>').join(''),stock=available(p);return '<article class="product"><div class="visual">'+(p.img?'<img src="'+esc(p.img)+'" alt="">':'<span class="glyph">F/O</span>')+'<span class="stamp '+(!stock?'out':'')+'">'+(stock?'Available · '+stock:'Sold out')+'</span></div><div class="details"><div class="meta"><span>'+esc(p.b||'DripVault')+'</span><span>'+esc(p.cond||'Selected')+'</span></div><div class="pname">'+esc(p.n)+'</div><div class="sizes">'+sizes+'</div><div class="buyrow"><div class="price">'+fmt(p.p)+(p.was?'<span class="old">'+fmt(p.was)+'</span>':'')+'</div><button class="add" data-add="'+p.id+'" '+(!stock?'disabled':'')+'>Add to bag</button></div></div></article>'}).join(''):'<p class="empty">No objects match your search. Try another term.';document.querySelectorAll('.cat').forEach(b=>b.classList.toggle('active',b.dataset.cat===cat))}
-function renderBag(){let count=bag.reduce((n,x)=>n+x.qty,0),sub=bag.reduce((n,x)=>n+x.p*x.qty,0),ship=sub===0||sub>=shipping.freeOver?0:shipping.shipFlat;$('bagCount').textContent=count;$('bagCount2').textContent=count;$('items').innerHTML=bag.length?bag.map((x,i)=>'<div class="item"><div class="thumb">F/O</div><div><strong>'+esc(x.n)+'</strong><div>'+esc(x.size)+' · '+fmt(x.p)+' × '+x.qty+'</div><button class="remove" data-remove="'+i+'">Remove</button></div><strong>'+fmt(x.p*x.qty)+'</strong></div>').join(''):'<div class="empty">Your bag is empty. Find an object worth keeping.</div>';$('totals').innerHTML='<div class="totalrow"><span>Subtotal</span><strong>'+fmt(sub)+'</strong></div><div class="totalrow"><span>Shipping estimate</span><strong>'+(ship?fmt(ship):'Complimentary')+'</strong></div><div class="totalrow"><strong>Total estimate</strong><strong>'+fmt(sub+ship)+'</strong></div><button class="checkout" id="checkout" '+(!bag.length?'disabled':'')+'>Continue to checkout ↗</button>'}
-function add(id){let p=catalog.find(x=>x.id===id),size=chosen[id]||p?.sizes.find(s=>s.q>0)?.s,s=p?.sizes.find(x=>x.s===size);if(!p||!s||!s.q)return toast('Select an available size');let item=bag.find(x=>x.id===id&&x.size===size);if(item)item.qty++;else bag.push({id:p.id,n:p.n,p:p.p,size,qty:1});save();toast('Added to your bag')}
-async function checkout(){if(!bag.length)return;try{let r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:bag.map(x=>x.id+'|'+x.size)})});if(!r.ok)throw Error();let d=await r.json(),u=new URL(d.url);if(u.protocol!=='https:'||!/(^|\.)stripe\.com$/.test(u.hostname))throw Error();location.href=u.href}catch(e){toast('Checkout needs a connected store backend')}}
-$('products').addEventListener('click',e=>{let s=e.target.closest('[data-size]'),a=e.target.closest('[data-add]');if(s){chosen[s.dataset.id]=decodeURIComponent(s.dataset.size);render()}if(a)add(Number(a.dataset.add))});$('cats').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(b){cat=b.dataset.cat;render()}});$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('focusSearch').onclick=()=>{$('search').focus();$('collection').scrollIntoView({behavior:'smooth'})};function openBag(){ $('drawer').classList.add('open') }function closeBag(){ $('drawer').classList.remove('open') }$('openBag').onclick=openBag;$('closeBag').onclick=closeBag;$('shade').onclick=closeBag;$('items').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(b){bag.splice(Number(b.dataset.remove),1);save()}});$('totals').addEventListener('click',e=>{if(e.target.id==='checkout')checkout()});$('year').textContent=new Date().getFullYear();
-async function init(){try{let r=await fetch('/api/products',{headers:{Accept:'application/json'}});if(!r.ok)throw Error();let d=await r.json(),rows=Array.isArray(d)?d:d.products;if(Array.isArray(rows)&&rows.length){catalog=rows.map(normalize).filter(Boolean);if(d.shipping)shipping={...shipping,...d.shipping}}else catalog=demo.map(normalize)}catch{catalog=demo.map(normalize)}render();renderBag()}init();
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+let catalog=[],category="All",selected={},bag=Store.readBag(STORAGE),shipping=Store.DEFAULT_SHIPPING;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notify(message){if(!CFG.toast)return;$(CFG.toast).textContent=message;$(CFG.toast).classList.add("show");setTimeout(()=>$(CFG.toast).classList.remove("show"),1800)}
+function save(){bag=Store.writeBag(bag,STORAGE)}
+function sizeFor(p){return selected[p.id]||Store.availableSizes(p)[0]?.s||p.sizes[0]?.s||"OS"}
+function render(){
+ let list=Store.filterProducts(Store.searchProducts(catalog,$("search").value),{category,inStock:false});
+ const sort=$("sort").value;list=Store.sortProducts(list,sort==="low"?"price-low":sort==="high"?"price-high":"newest");
+ if(CFG.count){const available=list.filter(p=>!p.soldOut).length;$(CFG.count).textContent=MODE==="mono"?String(list.length):list.length+(MODE==="ghost"?" / PRODUCTS":MODE==="maison"?" / PIECES":MODE==="cult"?" / OBJECTS":MODE==="sunfade"?" pieces available":MODE==="classic"?" pieces / "+available+" available":" objects / "+available+" in stock")}
+ $("products").innerHTML=list.length?list.map((p,i)=>{
+  const sizes=Store.availableSizes(p),chosen=sizeFor(p),stock=p.totalStock;
+  if(MODE==="mono")return '<article class="product"><div class="visual" style="background:'+(p.raw?.tone||["#d0cec4","#b9b8af","#aaa99f"][i%3])+'"><span class="num">'+String(i+1).padStart(2,"0")+' / '+esc((p.condition||"CURATED").toUpperCase())+'</span><span class="state">'+(stock?"IN ROTATION":"SOLD OUT")+'</span>'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'<span class="shape">'+esc(p.raw?.mark||"MD")+'</span>')+'<button class="quick" data-add="'+esc(p.id)+'" '+(!stock?"disabled":"")+'>Add to bag +</button></div><div class="pmeta"><div><div class="pname">'+esc(p.name)+'</div><div class="pdetail">'+esc(p.brand)+' / '+esc(p.category)+' / '+esc(p.condition)+'</div></div><div class="price">'+fmt(p.price)+'</div></div></article>';
+  const className=MODE==="cult"?"name":"pname",buyClass=MODE==="cult"?"buy":"buyrow",stockClass=MODE==="classic"?"stamp":"stamp";
+  const glyph=MODE==="classic"?(spec.slug==="03-archive-zero"?"AZ.":spec.slug==="04-redline-supply"?"RS.":"F/O"):MODE==="sunfade"?"SF":MODE==="ghost"?"GU.":MODE==="maison"?"MR.":"CO.";
+  return '<article class="product"><div class="visual">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'<span class="glyph">'+glyph+'</span>')+'<span class="'+stockClass+' '+(!stock?"out":"")+'">'+(stock?"Available · "+stock:"Sold out")+'</span></div><div class="details"><div class="meta"><span>'+esc(p.brand)+'</span><span>'+esc(p.condition)+'</span></div><div class="'+className+'">'+esc(p.name)+'</div><div class="sizes">'+p.sizes.map(x=>'<button class="size '+(chosen===x.s?"active":"")+'" data-size="'+esc(x.s)+'" data-id="'+esc(p.id)+'" '+(!x.q?"disabled":"")+'>'+esc(x.s)+'</button>').join("")+'</div><div class="'+buyClass+'"><div class="price">'+fmt(p.price)+(p.compareAt?'<span class="old">'+fmt(p.compareAt)+'</span>':"")+'</div><button class="add" data-add="'+esc(p.id)+'" '+(!stock?"disabled":"")+'>'+(MODE==="cult"?"Add +":"Add to bag")+'</button></div></div></article>'
+ }).join(""):'<p class="empty">No pieces match this search. Try another category.</p>';
+}
+function drawBag(){
+ bag=Store.cleanBag(bag,catalog);save();
+ const t=Store.bagTotals(bag,catalog,shipping),lines=t.lines,count=lines.length;
+ if(CFG.bag1)$(CFG.bag1).textContent=MODE==="mono"?String(count):String(count);
+ if(CFG.bag2)$(CFG.bag2).textContent=String(count);
+ if(CFG.items)$(CFG.items).innerHTML=lines.length?lines.map(x=>MODE==="mono"?'<div class="bagitem"><div class="thumb">MD</div><div><b>'+esc(x.product.name)+'</b><div class="pdetail">Size '+esc(x.size)+'</div><div>'+fmt(x.price)+'</div></div><button data-remove="'+esc(x.key)+'">Remove</button></div>':'<div class="item"><div class="thumb">'+(MODE==="ghost"?"GU.":MODE==="maison"?"MR.":MODE==="cult"?"CO.":MODE==="sunfade"?"SF":"VC")+'</div><div><strong>'+esc(x.product.name)+'</strong><div>'+esc(x.size)+' · '+fmt(x.price)+'</div><button class="remove" data-remove="'+esc(x.key)+'">Remove</button></div><strong>'+fmt(x.price)+'</strong></div>').join(""):'<div class="empty">Your bag is empty. Find your next piece.</div>';
+ if(CFG.subtotal)$(CFG.subtotal).textContent=fmt(t.subtotal);
+ if(CFG.shipping)$(CFG.shipping).textContent=t.shipping?fmt(t.shipping):"Complimentary";
+ if(CFG.total)$(CFG.total).textContent=fmt(t.total);
+ if(CFG.totals)$(CFG.totals).innerHTML='<div class="totalrow"><span>Subtotal</span><strong>'+fmt(t.subtotal)+'</strong></div><div class="totalrow"><span>Shipping estimate</span><strong>'+(t.subtotal?(t.shipping?fmt(t.shipping):"Complimentary"):"—")+'</strong></div><div class="totalrow"><strong>Total estimate</strong><strong>'+fmt(t.total)+'</strong></div><button class="checkout" id="engineCheckout" '+(!lines.length?"disabled":"")+'>Continue to checkout ↗</button>';
+}
+function add(id){const p=catalog.find(x=>x.id===id);if(!p)return;const size=sizeFor(p);if(Store.quantityForSize(p,size)<1){notify("Choose an available size");return}bag=Store.addToBag(bag,p,size);save();drawBag();notify("Added to your bag")}
+async function checkout(){if(!bag.length){notify("Your bag is empty");return}try{const url=await Store.startCheckout(bag);location.href=url}catch(e){notify("Checkout isn't connected yet");if(CFG.toast)$(CFG.toast).textContent=e.message||"Connect the store backend to accept live orders."}}
+$("products").addEventListener("click",e=>{const s=e.target.closest("[data-size]"),a=e.target.closest("[data-add]");if(s){selected[s.dataset.id]=s.dataset.size;render()}if(a)add(a.dataset.add)});
+if($("cats"))$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()});
+if($("filters"))$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);
+if(CFG.open)$(CFG.open).onclick=()=>$(CFG.drawer).classList.add("open");
+if(CFG.close)$(CFG.close).onclick=()=>$(CFG.drawer).classList.remove("open");
+if(CFG.shade)$(CFG.shade).onclick=()=>$(CFG.drawer).classList.remove("open");
+if(CFG.focus)$(CFG.focus).onclick=()=>{$("search").focus()};
+if(CFG.year)$(CFG.year).textContent=new Date().getFullYear();
+if(CFG.items)$(CFG.items).addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;bag=bag.filter(x=>x!==b.dataset.remove);save();drawBag()});
+const checkoutButton=CFG.totals?null:$(CFG.checkout);
+if(CFG.totals)$(CFG.totals).addEventListener("click",e=>{if(e.target.id==="engineCheckout")checkout()});
+if(checkoutButton)checkoutButton.onclick=checkout;
+if(MODE==="mono")$(CFG.drawer).addEventListener("click",e=>{if(e.target===$(CFG.drawer))$(CFG.drawer).classList.remove("open")});
+async function init(){const store=await Store.loadStore({fallback:DEMO});catalog=store.products;shipping=store.shipping;render();drawBag()}
+init();
 </script></body></html>
