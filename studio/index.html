@@ -77,7 +77,7 @@ function inject(){
 function scanSections(){
  const doc=$("preview").contentDocument; if(!doc)return;
  const found=[]; sectionSelectors.forEach(sel=>doc.querySelectorAll(sel).forEach(el=>{if(!found.includes(el))found.push(el)}));
- sectionNodes=found.map((el,i)=>({el,label:(el.classList[0]||el.tagName.toLowerCase()).replace(/[-_]/g," ").toUpperCase(),parent:el.parentElement,index:i}));
+ found.sort((a,b)=>a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1);\n sectionNodes=found.map((el,i)=>({el,label:(el.classList[0]||el.tagName.toLowerCase()).replace(/[-_]/g," ").toUpperCase(),parent:el.parentElement,index:i}));
  renderSectionList();
 }
 function renderSectionList(){
@@ -88,8 +88,8 @@ function renderSectionList(){
   const info=document.createElement("div");const strong=document.createElement("strong");strong.textContent=String(i+1).padStart(2,"0")+" / "+item.label;
   const small=document.createElement("small");small.textContent=item.el.hidden?"Hidden from preview":"Visible in preview";info.append(strong,small);
   const tools=document.createElement("div");tools.className="sectiontools";
-  const up=document.createElement("button");up.className="mini";up.textContent="↑";up.title="Move section up";up.disabled=i===0;up.addEventListener("click",()=>moveSection(i,-1));
-  const down=document.createElement("button");down.className="mini";down.textContent="↓";down.title="Move section down";down.disabled=i===sectionNodes.length-1;down.addEventListener("click",()=>moveSection(i,1));
+  const up=document.createElement("button");up.className="mini";up.textContent="↑";up.title="Move section up";up.disabled=i===0||sectionNodes[i-1].parent!==item.parent;up.addEventListener("click",()=>moveSection(i,-1));
+  const down=document.createElement("button");down.className="mini";down.textContent="↓";down.title="Move section down";down.disabled=i===sectionNodes.length-1||sectionNodes[i+1].parent!==item.parent;down.addEventListener("click",()=>moveSection(i,1));
   const toggle=document.createElement("button");toggle.className="mini";toggle.textContent=item.el.hidden?"Show":"Hide";toggle.setAttribute("aria-pressed",String(item.el.hidden));toggle.addEventListener("click",()=>{item.el.hidden=!item.el.hidden;renderSectionList()});
   tools.append(up,down,toggle);row.append(info,tools);list.append(row);
  });
