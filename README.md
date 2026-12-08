@@ -1,25 +1,52 @@
 # Vault City — Part 2
 
-A second collection of reseller storefront themes inspired by the user's DripVault application.
+A collection of ten reseller storefront themes inspired by the user's DripVault application, with a shared commerce engine and the first Vault City Studio editor.
 
-## Direction
+## Live experiences
 
-Part 2 explores the DripVault visual language: liquid chrome, dark premium resale, digital street culture, high-contrast product presentation, and motion-led interactions.
+- Collection gallery: https://vault-city-part-2.vercel.app/
+- Vault City Studio: https://vault-city-part-2.vercel.app/studio/
+- Shared storefront engine: `engine/storefront.js`
 
-## Build principles
+## Studio V1
 
-- Keep themes visually distinct while preserving a consistent storefront data contract.
-- Support DripVault-style product records: `id`, `n` (name), `b` (brand), `c` (category), `p` (price), `sizes` (size/quantity pairs), `cond` (condition), `img` (image URL), and optional sale/reference-price fields.
-- Preserve inventory-aware size selection, sold-out states, product search/filtering, bag behavior, and checkout handoff where the host app provides the matching API.
-- Keep each theme self-contained and easy to preview.
-- Do not modify the original Vault City repository.
+The first editor milestone includes:
 
-## Collection
+- Select any of the ten storefront themes and preview it in an embedded live frame.
+- Customize store name, announcement bar, hero headline, and hero description.
+- Change accent color, page background, and typography mood.
+- Save settings in the current browser using local storage.
+- Export brand settings as a JSON file.
 
-| # | Theme | Direction | Status |
-|---|---|---|---|
-| 01 | Liquid Chrome | Black, liquid silver, reflective metal, premium resale | In progress |
+Studio V1 applies visual overrides to the preview. It does not yet rewrite source files, publish a customized store, or provide drag-and-drop section editing. Those are future milestones.
 
-## Preview
+## Storefront collection
 
-Each theme will live in its own folder and include a standalone `index.html` plus a short README.
+| # | Theme | Direction |
+|---|---|---|
+| 01 | Liquid Chrome | Black, liquid silver, reflective metal, premium resale |
+| 02 | Aftermarket | Technical street culture and inventory-forward shopping |
+| 03 | Archive Zero | Vintage editorial resale |
+| 04 | Redline Supply | Motorsport streetwear |
+| 05 | Form / Object | Contemporary minimalism |
+| 06 | Sunfade | Sun-washed vintage |
+| 07 | Ghost Unit | Stealth-tech resale |
+| 08 | Maison Rotation | Elevated designer resale |
+| 09 | Cult Objects | Collectible resale culture |
+| 10 | Monochrome Dept. | Brutalist editorial resale |
+
+## Shared commerce engine
+
+The themes use `engine/storefront.js` for product normalization, API loading with demo fallback, search, filtering, sorting, size-level stock, bag storage, shipping totals, and checkout handoff.
+
+The engine is compatible with the DripVault-style product contract:
+
+- `GET /api/products` returns `{ products, content, shipping }`.
+- Product records support `id`, `n`, `b`, `t`, `c`, `cond`, `p`, `img`, and `sizes: [{ s, q }]`.
+- `POST /api/checkout` accepts `{ items: ["productId|size"] }` and must return a Stripe Checkout URL.
+
+## Production notes
+
+A standalone Vault City preview uses demo fallback data unless a compatible API is provided under that deployment's origin. Live inventory and payments are not automatically connected to the DripVault app. The server must validate current product, size, stock, and price before checkout; client-side validation is not sufficient.
+
+The original DripVault repository is not modified by this project.
