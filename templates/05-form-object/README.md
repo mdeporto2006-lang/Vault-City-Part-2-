@@ -17,3 +17,7 @@
 Supports DripVault-style product fields: `id`, `n`, `b`, `c`, `p`, `sizes: [{ s, q }]`, `cond`, `img`, and `was`.
 
 The standalone preview uses sample data if the API is unavailable. A production integration must validate prices, sizes, inventory, and checkout on the server.
+
+## Shared Vault City Store Engine
+
+This storefront imports `../../engine/storefront.js` for DripVault-compatible product normalization, API loading with demo fallback, search, category filtering, sorting, size-level inventory, persistent bag storage, shipping totals, and validated Stripe Checkout handoff. Live inventory and payments still require a compatible server-side `/api/products` and `/api/checkout` connection. The checkout server must validate current product IDs, sizes, stock, quantities, and prices before creating a payment session.
