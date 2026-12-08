@@ -10,8 +10,9 @@
 <section class="manifesto" id="manifesto"><div><div class="micro" style="color:#27311c">The Ghost Unit standard / 07</div><h2>LESS NOISE.<br>MORE SIGNAL.</h2></div><p>We believe the best pieces don't need to shout. Every item earns its place through condition, character, and the way it fits into your rotation. No filler. Just considered finds.</p></section></main>
 <footer class="wrap footer"><span>GHOST UNIT / A DRIPVAULT EDITION</span><span>VAULT CITY — YOUR BRAND. YOUR STORE. YOUR CITY.</span></footer>
 <div class="drawer" id="drawer"><div class="shade" id="shade"></div><aside class="panel"><div class="panelhead"><h3>YOUR BAG / <span id="drawerCount">0</span></h3><button class="close" id="bagClose">Close ×</button></div><div class="items" id="items"></div><div class="totals"><div class="totalrow"><span>Subtotal</span><strong id="subtotal">$0.00</strong></div><div class="totalrow"><span>Shipping</span><span id="shipping">Calculated at checkout</span></div><button class="checkout" id="checkout">Continue to checkout</button></div></aside></div><div class="toast" id="toast"></div>
-<script>
-const demo=[
+<script type="module">
+import * as Store from "../../engine/storefront.js";
+const CFG={"count":"resultCount","bag1":"bagCount","bag2":"drawerCount","items":"items","subtotal":"subtotal","drawer":"drawer","open":"bagOpen","close":"bagClose","shade":"shade","toast":"toast","checkout":"checkout"},MODE="ghost",STORAGE="vc-ghost-unit-bag",DEMO=[
 {id:"gu-001",n:"Technical Shell / 01",b:"Ghost Unit",c:"Clothing",p:148,sizes:[{s:"S",q:2},{s:"M",q:4},{s:"L",q:3},{s:"XL",q:1}],cond:"Excellent",img:"",was:190},
 {id:"gu-002",n:"Runner Archive / 04",b:"Rotation Lab",c:"Footwear",p:185,sizes:[{s:"8",q:1},{s:"9",q:2},{s:"10",q:0},{s:"11",q:1}],cond:"Very good",img:""},
 {id:"gu-003",n:"Utility Crossbody",b:"Ghost Unit",c:"Accessories",p:76,sizes:[{s:"OS",q:5}],cond:"New",img:""},
@@ -19,16 +20,51 @@ const demo=[
 {id:"gu-005",n:"Court Low / Mono",b:"Rotation Lab",c:"Footwear",p:112,sizes:[{s:"8",q:2},{s:"9",q:1},{s:"10",q:2},{s:"11",q:0}],cond:"Very good",img:""},
 {id:"gu-006",n:"Steel Link Object",b:"Ghost Unit",c:"Accessories",p:92,sizes:[{s:"OS",q:2}],cond:"New",img:""}
 ];
-let catalog=demo,category="All",bag=JSON.parse(localStorage.getItem("ghost-unit-bag")||"[]"),selected={};
-const $=id=>document.getElementById(id),money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n);
-function stock(p){return (p.sizes||[]).reduce((a,x)=>a+(Number(x.q)||0),0)}
-function render(){let q=$("search").value.toLowerCase(),list=catalog.filter(p=>(category==="All"||p.c===category)&&[p.n,p.b,p.c].join(" ").toLowerCase().includes(q));if($("sort").value==="low")list.sort((a,b)=>a.p-b.p);if($("sort").value==="high")list.sort((a,b)=>b.p-a.p);$("resultCount").textContent=String(list.length).padStart(2,"0")+" / PRODUCTS";$("products").innerHTML=list.map(p=>{let sizes=p.sizes||[{s:"OS",q:stock(p)}],chosen=selected[p.id]||((sizes.find(x=>x.q>0)||{}).s||"");return '<article class="product"><div class="visual">'+(p.img?'<img src="'+p.img+'" alt="">':'<span class="glyph">GU.</span>')+'<span class="stamp '+(stock(p)===0?'out':'')+'">'+(stock(p)===0?'Sold out':(p.cond||"Verified"))+'</span></div><div class="details"><div class="meta"><span>'+(p.b||"Selected")+'</span><span>'+p.c+'</span></div><div class="pname">'+p.n+'</div><div class="sizes">'+sizes.map(x=>'<button class="size '+(chosen===x.s?'active':'')+'" data-size="'+x.s+'" data-id="'+p.id+'" '+(x.q<=0?'disabled':'')+'>'+x.s+'</button>').join("")+'</div><div class="buyrow"><div class="price">'+money(p.p)+(p.was?'<span class="old">'+money(p.was)+'</span>':'')+'</div><button class="add" data-add="'+p.id+'" '+(stock(p)<=0?'disabled':'')+'>Add +</button></div></div></article>'}).join("")||'<p class="empty">Nothing in this part of the rotation. Try another filter.</p>';document.querySelectorAll("[data-size]").forEach(b=>b.onclick=()=>{selected[b.dataset.id]=b.dataset.size;render()});document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>add(b.dataset.add))}
-function add(id){let p=catalog.find(x=>String(x.id)===String(id));if(!p)return;let size=selected[id]||((p.sizes||[]).find(x=>x.q>0)||{}).s;if(!size){toast("Select an available size");return}let line=bag.find(x=>x.id===id&&x.size===size);let available=(p.sizes||[]).find(x=>x.s===size);if(line&&available&&line.qty>=available.q){toast("Maximum available quantity reached");return}line?line.qty++:bag.push({id,size,qty:1});save();toast("Added to your bag")}
-function save(){localStorage.setItem("ghost-unit-bag",JSON.stringify(bag));drawBag()}
-function drawBag(){let count=bag.reduce((a,x)=>a+x.qty,0),sum=0;$("bagCount").textContent=count;$("drawerCount").textContent=count;$("items").innerHTML=bag.map((x,i)=>{let p=catalog.find(y=>String(y.id)===String(x.id))||demo.find(y=>y.id===x.id);if(!p)return "";sum+=p.p*x.qty;return '<div class="item"><div class="thumb">GU.</div><div><strong>'+p.n+'</strong><div>'+x.size+' / Qty '+x.qty+'</div><div>'+money(p.p*x.qty)+'</div><button class="remove" data-remove="'+i+'">Remove</button></div><span>'+money(p.p)+'</span></div>'}).join("")||'<div class="empty">Your bag is clear.<br>Find something worth keeping.</div>';$("subtotal").textContent=money(sum);$("items").querySelectorAll("[data-remove]").forEach(b=>b.onclick=()=>{bag.splice(Number(b.dataset.remove),1);save()})}
-function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
-function openBag(){$("drawer").classList.add("open")}function closeBag(){$("drawer").classList.remove("open")}
-$("bagOpen").onclick=openBag;$("bagClose").onclick=closeBag;$("shade").onclick=closeBag;$("search").oninput=render;$("sort").onchange=render;$("cats").onclick=e=>{let b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()};
-$("checkout").onclick=async()=>{if(!bag.length){toast("Your bag is empty");return}try{let r=await fetch("/api/checkout",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({items:bag.map(x=>x.id+"|"+x.size)})});let d=await r.json();if(!r.ok||!d.url)throw Error("Checkout unavailable");let u=new URL(d.url);if(u.protocol!=="https:"||!(u.hostname==="checkout.stripe.com"||u.hostname.endsWith(".stripe.com")))throw Error("Invalid checkout destination");location.href=u.href}catch(e){toast("Checkout isn't connected yet")}};
-(async()=>{try{let r=await fetch("/api/products",{cache:"no-store"});if(r.ok){let d=await r.json();if(Array.isArray(d.products)&&d.products.length)catalog=d.products}}catch(e){}render();drawBag()})();
+const $=id=>document.getElementById(id),fmt=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+let catalog=[],category="All",selected={},bag=Store.readBag(STORAGE),shipping=Store.DEFAULT_SHIPPING;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function notify(message){if(!CFG.toast)return;$(CFG.toast).textContent=message;$(CFG.toast).classList.add("show");setTimeout(()=>$(CFG.toast).classList.remove("show"),1800)}
+function save(){bag=Store.writeBag(bag,STORAGE)}
+function sizeFor(p){return selected[p.id]||Store.availableSizes(p)[0]?.s||p.sizes[0]?.s||"OS"}
+function render(){
+ let list=Store.filterProducts(Store.searchProducts(catalog,$("search").value),{category,inStock:false});
+ const sort=$("sort").value;list=Store.sortProducts(list,sort==="low"?"price-low":sort==="high"?"price-high":"newest");
+ if(CFG.count){const available=list.filter(p=>!p.soldOut).length;$(CFG.count).textContent=MODE==="mono"?String(list.length):list.length+(MODE==="ghost"?" / PRODUCTS":MODE==="maison"?" / PIECES":MODE==="cult"?" / OBJECTS":MODE==="sunfade"?" pieces available":MODE==="classic"?" pieces / "+available+" available":" objects / "+available+" in stock")}
+ $("products").innerHTML=list.length?list.map((p,i)=>{
+  const sizes=Store.availableSizes(p),chosen=sizeFor(p),stock=p.totalStock;
+  if(MODE==="mono")return '<article class="product"><div class="visual" style="background:'+(p.raw?.tone||["#d0cec4","#b9b8af","#aaa99f"][i%3])+'"><span class="num">'+String(i+1).padStart(2,"0")+' / '+esc((p.condition||"CURATED").toUpperCase())+'</span><span class="state">'+(stock?"IN ROTATION":"SOLD OUT")+'</span>'+(p.image?'<img src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'<span class="shape">'+esc(p.raw?.mark||"MD")+'</span>')+'<button class="quick" data-add="'+esc(p.id)+'" '+(!stock?"disabled":"")+'>Add to bag +</button></div><div class="pmeta"><div><div class="pname">'+esc(p.name)+'</div><div class="pdetail">'+esc(p.brand)+' / '+esc(p.category)+' / '+esc(p.condition)+'</div></div><div class="price">'+fmt(p.price)+'</div></div></article>';
+  const className=MODE==="cult"?"name":"pname",buyClass=MODE==="cult"?"buy":"buyrow",stockClass=MODE==="classic"?"stamp":"stamp";
+  const glyph=MODE==="classic"?(spec.slug==="03-archive-zero"?"AZ.":spec.slug==="04-redline-supply"?"RS.":"F/O"):MODE==="sunfade"?"SF":MODE==="ghost"?"GU.":MODE==="maison"?"MR.":"CO.";
+  return '<article class="product"><div class="visual">'+(p.image?'<img loading="lazy" src="'+esc(p.image)+'" alt="'+esc(p.name)+'">':'<span class="glyph">'+glyph+'</span>')+'<span class="'+stockClass+' '+(!stock?"out":"")+'">'+(stock?"Available · "+stock:"Sold out")+'</span></div><div class="details"><div class="meta"><span>'+esc(p.brand)+'</span><span>'+esc(p.condition)+'</span></div><div class="'+className+'">'+esc(p.name)+'</div><div class="sizes">'+p.sizes.map(x=>'<button class="size '+(chosen===x.s?"active":"")+'" data-size="'+esc(x.s)+'" data-id="'+esc(p.id)+'" '+(!x.q?"disabled":"")+'>'+esc(x.s)+'</button>').join("")+'</div><div class="'+buyClass+'"><div class="price">'+fmt(p.price)+(p.compareAt?'<span class="old">'+fmt(p.compareAt)+'</span>':"")+'</div><button class="add" data-add="'+esc(p.id)+'" '+(!stock?"disabled":"")+'>'+(MODE==="cult"?"Add +":"Add to bag")+'</button></div></div></article>'
+ }).join(""):'<p class="empty">No pieces match this search. Try another category.</p>';
+}
+function drawBag(){
+ bag=Store.cleanBag(bag,catalog);save();
+ const t=Store.bagTotals(bag,catalog,shipping),lines=t.lines,count=lines.length;
+ if(CFG.bag1)$(CFG.bag1).textContent=MODE==="mono"?String(count):String(count);
+ if(CFG.bag2)$(CFG.bag2).textContent=String(count);
+ if(CFG.items)$(CFG.items).innerHTML=lines.length?lines.map(x=>MODE==="mono"?'<div class="bagitem"><div class="thumb">MD</div><div><b>'+esc(x.product.name)+'</b><div class="pdetail">Size '+esc(x.size)+'</div><div>'+fmt(x.price)+'</div></div><button data-remove="'+esc(x.key)+'">Remove</button></div>':'<div class="item"><div class="thumb">'+(MODE==="ghost"?"GU.":MODE==="maison"?"MR.":MODE==="cult"?"CO.":MODE==="sunfade"?"SF":"VC")+'</div><div><strong>'+esc(x.product.name)+'</strong><div>'+esc(x.size)+' · '+fmt(x.price)+'</div><button class="remove" data-remove="'+esc(x.key)+'">Remove</button></div><strong>'+fmt(x.price)+'</strong></div>').join(""):'<div class="empty">Your bag is empty. Find your next piece.</div>';
+ if(CFG.subtotal)$(CFG.subtotal).textContent=fmt(t.subtotal);
+ if(CFG.shipping)$(CFG.shipping).textContent=t.shipping?fmt(t.shipping):"Complimentary";
+ if(CFG.total)$(CFG.total).textContent=fmt(t.total);
+ if(CFG.totals)$(CFG.totals).innerHTML='<div class="totalrow"><span>Subtotal</span><strong>'+fmt(t.subtotal)+'</strong></div><div class="totalrow"><span>Shipping estimate</span><strong>'+(t.subtotal?(t.shipping?fmt(t.shipping):"Complimentary"):"—")+'</strong></div><div class="totalrow"><strong>Total estimate</strong><strong>'+fmt(t.total)+'</strong></div><button class="checkout" id="engineCheckout" '+(!lines.length?"disabled":"")+'>Continue to checkout ↗</button>';
+}
+function add(id){const p=catalog.find(x=>x.id===id);if(!p)return;const size=sizeFor(p);if(Store.quantityForSize(p,size)<1){notify("Choose an available size");return}bag=Store.addToBag(bag,p,size);save();drawBag();notify("Added to your bag")}
+async function checkout(){if(!bag.length){notify("Your bag is empty");return}try{const url=await Store.startCheckout(bag);location.href=url}catch(e){notify("Checkout isn't connected yet");if(CFG.toast)$(CFG.toast).textContent=e.message||"Connect the store backend to accept live orders."}}
+$("products").addEventListener("click",e=>{const s=e.target.closest("[data-size]"),a=e.target.closest("[data-add]");if(s){selected[s.dataset.id]=s.dataset.size;render()}if(a)add(a.dataset.add)});
+if($("cats"))$("cats").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".cat").forEach(x=>x.classList.toggle("active",x===b));render()});
+if($("filters"))$("filters").addEventListener("click",e=>{const b=e.target.closest("[data-cat]");if(!b)return;category=b.dataset.cat;document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));render()});
+$("search").addEventListener("input",render);$("sort").addEventListener("change",render);
+if(CFG.open)$(CFG.open).onclick=()=>$(CFG.drawer).classList.add("open");
+if(CFG.close)$(CFG.close).onclick=()=>$(CFG.drawer).classList.remove("open");
+if(CFG.shade)$(CFG.shade).onclick=()=>$(CFG.drawer).classList.remove("open");
+if(CFG.focus)$(CFG.focus).onclick=()=>{$("search").focus()};
+if(CFG.year)$(CFG.year).textContent=new Date().getFullYear();
+if(CFG.items)$(CFG.items).addEventListener("click",e=>{const b=e.target.closest("[data-remove]");if(!b)return;bag=bag.filter(x=>x!==b.dataset.remove);save();drawBag()});
+const checkoutButton=CFG.totals?null:$(CFG.checkout);
+if(CFG.totals)$(CFG.totals).addEventListener("click",e=>{if(e.target.id==="engineCheckout")checkout()});
+if(checkoutButton)checkoutButton.onclick=checkout;
+if(MODE==="mono")$(CFG.drawer).addEventListener("click",e=>{if(e.target===$(CFG.drawer))$(CFG.drawer).classList.remove("open")});
+async function init(){const store=await Store.loadStore({fallback:DEMO});catalog=store.products;shipping=store.shipping;render();drawBag()}
+init();
 </script></body></html>
