@@ -34,43 +34,101 @@
 <footer class="shell footer" id="footer"><a class="wordmark" href="#">DRIP<span>VAULT</span></a><span>Curated resale · Liquid chrome edition</span><span>© <span id="year"></span> DripVault</span></footer>
 <div class="drawer-wrap" id="drawerWrap" aria-hidden="true"><div class="scrim" id="scrim"></div><aside class="drawer" role="dialog" aria-modal="true" aria-label="Shopping bag"><div class="drawer-top"><h3>Your bag <span id="drawerCount">0</span></h3><button class="close" id="closeBag">Close</button></div><div class="bagitems" id="bagItems"></div><div class="summary" id="summary"></div></aside></div>
 <div class="toast" id="toast" role="status"></div>
-<script>
-const $=id=>document.getElementById(id), money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(n||0);
-const SEED=[
-{id:13,n:'Web hoodie',b:'Sp5der',t:'hoodie',c:'Tops',cond:'Deadstock',p:95.99,was:180,sale:'Holiday sale',img:'',sizes:[{s:'M',q:1}]},
-{id:1,n:'Heavyweight pullover hoodie',b:'Lowtide Supply',t:'hoodie',c:'Tops',cond:'Like new',p:118,r:180,sizes:[{s:'M',q:1}]},
-{id:2,n:'Wool varsity jacket',b:'Northpaw',t:'jacket',c:'Outerwear',cond:'Gently worn',p:165,r:310,sizes:[{s:'L',q:1}]},
-{id:3,n:'Boxy logo tee',b:'Ghostcity',t:'tee',c:'Tops',cond:'Deadstock',p:48,r:65,sizes:[{s:'XL',q:1}]},
-{id:4,n:'Ripstop cargo pants',b:'Fieldnote',t:'pants',c:'Bottoms',cond:'Gently worn',p:72,r:140,sizes:[{s:'32',q:1}]},
-{id:5,n:'Mesh runner sneakers',b:'Arcwave',t:'sneaker',c:'Sneakers',cond:'Like new',p:140,r:210,sizes:[{s:'US 10',q:1}]},
-{id:6,n:'Six-panel logo cap',b:'Lowtide Supply',t:'cap',c:'Headwear',cond:'Deadstock',p:34,r:45,sizes:[{s:'One size',q:1}]},
-{id:7,n:'Cropped puffer jacket',b:'Coldfront',t:'jacket',c:'Outerwear',cond:'Like new',p:210,r:395,sizes:[{s:'M',q:1}]},
-{id:8,n:'Garment-dyed hoodie',b:'Ghostcity',t:'hoodie',c:'Tops',cond:'Gently worn',p:64,r:120,sizes:[{s:'S',q:1}]},
-{id:9,n:'Back-print graphic tee',b:'Northpaw',t:'tee',c:'Tops',cond:'Like new',p:38,r:55,sizes:[{s:'L',q:1}]},
-{id:10,n:'Low-top court sneakers',b:'Arcwave',t:'sneaker',c:'Sneakers',cond:'Deadstock',p:120,r:150,sizes:[{s:'US 11',q:1}]},
-{id:11,n:'Suede high-top sneakers',b:'Arcwave',t:'sneaker',c:'Sneakers',cond:'Gently worn',p:96,r:180,sizes:[{s:'US 9',q:0}]},
-{id:12,n:'Wide-leg raw denim',b:'Indigo Lab',t:'pants',c:'Bottoms',cond:'Like new',p:88,r:170,sizes:[{s:'30',q:1}]}
+<script type="module">
+import * as Store from "../../engine/storefront.js";
+
+const $=id=>document.getElementById(id);
+const money=n=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(n||0);
+const DEMO=[
+{id:13,n:"Web hoodie",b:"Sp5der",t:"hoodie",c:"Tops",cond:"Deadstock",p:95.99,was:180,sizes:[{s:"M",q:1}]},
+{id:1,n:"Heavyweight pullover hoodie",b:"Lowtide Supply",t:"hoodie",c:"Tops",cond:"Like new",p:118,r:180,sizes:[{s:"M",q:1}]},
+{id:2,n:"Wool varsity jacket",b:"Northpaw",t:"jacket",c:"Outerwear",cond:"Gently worn",p:165,r:310,sizes:[{s:"L",q:1}]},
+{id:3,n:"Boxy logo tee",b:"Ghostcity",t:"tee",c:"Tops",cond:"Deadstock",p:48,r:65,sizes:[{s:"XL",q:1}]},
+{id:4,n:"Ripstop cargo pants",b:"Fieldnote",t:"pants",c:"Bottoms",cond:"Gently worn",p:72,r:140,sizes:[{s:"32",q:1}]},
+{id:5,n:"Mesh runner sneakers",b:"Arcwave",t:"sneaker",c:"Sneakers",cond:"Like new",p:140,r:210,sizes:[{s:"US 10",q:1}]},
+{id:6,n:"Six-panel logo cap",b:"Lowtide Supply",t:"cap",c:"Headwear",cond:"Deadstock",p:34,r:45,sizes:[{s:"One size",q:1}]},
+{id:7,n:"Cropped puffer jacket",b:"Coldfront",t:"jacket",c:"Outerwear",cond:"Like new",p:210,r:395,sizes:[{s:"M",q:1}]},
+{id:8,n:"Garment-dyed hoodie",b:"Ghostcity",t:"hoodie",c:"Tops",cond:"Gently worn",p:64,r:120,sizes:[{s:"S",q:1}]},
+{id:9,n:"Back-print graphic tee",b:"Northpaw",t:"tee",c:"Tops",cond:"Like new",p:38,r:55,sizes:[{s:"L",q:1}]},
+{id:10,n:"Low-top court sneakers",b:"Arcwave",t:"sneaker",c:"Sneakers",cond:"Deadstock",p:120,r:150,sizes:[{s:"US 11",q:1}]},
+{id:11,n:"Suede high-top sneakers",b:"Arcwave",t:"sneaker",c:"Sneakers",cond:"Gently worn",p:96,r:180,sizes:[{s:"US 9",q:0}]},
+{id:12,n:"Wide-leg raw denim",b:"Indigo Lab",t:"pants",c:"Bottoms",cond:"Like new",p:88,r:170,sizes:[{s:"30",q:1}]}
 ];
-let products=[],category='All',selected={},bag=JSON.parse(localStorage.getItem('vc-liquid-bag')||'[]'),shipping={shipFlat:8,freeOver:150};
-function cleanProduct(p){if(!p||!Number.isFinite(Number(p.id))||!(Number(p.p)>0))return null;let sizes=Array.isArray(p.sizes)?p.sizes:[{s:p.s||'One size',q:p.sold?0:1}];sizes=sizes.map(z=>({s:String(z.s||'One size'),q:Math.max(0,Number(z.q)||0)}));return {...p,id:Number(p.id),p:Number(p.p),sizes,sold:!sizes.some(z=>z.q>0)}}
-function stock(p,s){return p.sizes.find(z=>z.s===s)?.q||0}
-function chosen(p){return selected[p.id]||p.sizes.find(z=>z.q>0)?.s||p.sizes[0]?.s||'One size'}
-function available(p){return !p.sold}
-function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function art(p){if(p.img)return '<img loading="lazy" src="'+escapeHTML(p.img)+'" alt="'+escapeHTML(p.n)+'">';let initials=escapeHTML((p.b||p.n||'DV').split(/\s+/).map(x=>x[0]).join('').slice(0,3));return '<div class="placeholder" aria-hidden="true">'+initials+'</div>'}
-function render(){let q=$('search').value.toLowerCase().trim(),list=products.filter(p=>(category==='All'||p.c===category)&&available(p)&&(!q||[p.n,p.b,p.c,p.t,p.cond].join(' ').toLowerCase().includes(q)));let sort=$('sort').value;list.sort((a,b)=>sort==='low'?a.p-b.p:sort==='high'?b.p-a.p:(Number(a.d)||0)-(Number(b.d)||0));$('countLabel').textContent=list.length+' pieces available';$('grid').innerHTML=list.length?list.map(p=>{let s=chosen(p),inBag=bag.some(x=>x.id===p.id&&x.size===s);return '<article class="card"><div class="photo">'+art(p)+'<span class="condition">'+escapeHTML(p.cond||'Curated')+'</span></div><div class="productinfo"><div class="brand">'+escapeHTML(p.b||'Selected')+'</div><div class="name">'+escapeHTML(p.n)+'</div><div class="size-row">'+p.sizes.map(z=>'<button class="size '+(z.s===s?'selected':'')+'" data-size="'+escapeHTML(z.s)+'" data-id="'+p.id+'" '+(!z.q?'disabled':'')+'>'+escapeHTML(z.s)+'</button>').join('')+'</div><div class="price-row"><span class="price">'+money(p.p)+'</span>'+(p.was||p.r?'<span class="was">'+money(p.was||p.r)+'</span>':'')+'</div><button class="add '+(inBag?'in':'')+'" data-add="'+p.id+'">'+(inBag?'Remove from bag':'Add to bag')+'</button></div></article>'}).join(''):'<p class="empty">No pieces match that search. Try another category or keyword.</p>';renderBag()}
-function persist(){localStorage.setItem('vc-liquid-bag',JSON.stringify(bag))}
-function renderBag(){let valid=bag.map(x=>({...x,p:products.find(p=>p.id===x.id)})).filter(x=>x.p&&stock(x.p,x.size)>0);bag=valid.map(x=>({id:x.id,size:x.size}));persist();let total=valid.reduce((n,x)=>n+x.p.p,0),ship=total===0||total>=shipping.freeOver?0:shipping.shipFlat;$('bagCount').textContent=bag.length;$('drawerCount').textContent=bag.length;$('bagItems').innerHTML=valid.length?valid.map(x=>'<div class="bagitem"><div class="thumb">'+escapeHTML((x.p.b||'DV').slice(0,2).toUpperCase())+'</div><div><b>'+escapeHTML(x.p.n)+'</b><div style="color:#8f99a2;margin-top:5px">Size '+escapeHTML(x.size)+'</div><button class="remove" data-remove="'+x.id+'" data-rsize="'+escapeHTML(x.size)+'">Remove</button></div><b>'+money(x.p.p)+'</b></div>').join(''):'<p class="empty">Your bag is empty.<br>Find something worth keeping.</p>';$('summary').innerHTML='<div class="summaryline"><span>Subtotal</span><b>'+money(total)+'</b></div><div class="summaryline"><span>Shipping</span><b>'+(total?(ship?money(ship):'Free'):'—')+'</b></div><div class="summaryline" style="font-size:15px;color:#fff"><b>Total</b><b>'+money(total+ship)+'</b></div><button class="checkout" id="checkout" '+(!valid.length?'disabled':'')+'>Secure checkout</button><p id="checkoutMsg" style="color:#9ba4ad;font-size:11px;line-height:1.5"></p>'}
-function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1800)}
-$('filters').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(!b)return;category=b.dataset.cat;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('search').addEventListener('input',render);$('sort').addEventListener('change',render);$('searchFocus').onclick=()=>$('search').focus();
-$('grid').addEventListener('click',e=>{let size=e.target.closest('[data-size]');if(size){selected[size.dataset.id]=size.dataset.size;render();return}let add=e.target.closest('[data-add]');if(add){let p=products.find(x=>x.id===Number(add.dataset.add)),s=chosen(p),i=bag.findIndex(x=>x.id===p.id&&x.size===s);if(i>=0)bag.splice(i,1);else bag.push({id:p.id,size:s});persist();render();toast(i>=0?'Removed from bag':'Added to bag')}});
-$('openBag').onclick=()=>{$('drawerWrap').classList.add('open');$('drawerWrap').setAttribute('aria-hidden','false')};function closeBag(){$('drawerWrap').classList.remove('open');$('drawerWrap').setAttribute('aria-hidden','true')}$('closeBag').onclick=closeBag;$('scrim').onclick=closeBag;
-$('bagItems').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;bag=bag.filter(x=>!(x.id===Number(b.dataset.remove)&&x.size===b.dataset.rsize));render();});
-$('summary').addEventListener('click',async e=>{if(e.target.id!=='checkout')return;let btn=e.target,msg=$('checkoutMsg');btn.disabled=true;btn.textContent='Opening checkout…';try{let r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:bag.map(x=>x.id+'|'+x.size)})});let d=await r.json();if(r.ok&&d.url&&/^https:\/\/checkout\.stripe\.com\//.test(d.url)){location.href=d.url;return}msg.textContent=d.error||'Checkout is unavailable in preview mode.'}catch(err){msg.textContent='Connect this theme to the DripVault checkout API to enable payments.'}btn.disabled=false;btn.textContent='Secure checkout'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBag()});
-async function load(){try{let r=await fetch('/api/products',{cache:'no-store'});if(!r.ok)throw Error();let d=await r.json();if(Array.isArray(d.products)){products=d.products.map(cleanProduct).filter(Boolean);if(d.shipping)shipping={...shipping,...d.shipping}}else throw Error()}catch(e){products=SEED.map(cleanProduct).filter(Boolean)}render()}
-$('year').textContent=new Date().getFullYear();load();
+
+let products=[],category="All",selected={},bag=Store.readBag("vc-liquid-bag");
+let shipping={...Store.DEFAULT_SHIPPING},feedSource="demo";
+const escapeHTML=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stock=(p,size)=>Store.quantityForSize(p,size);
+const chosen=p=>selected[p.id]||Store.availableSizes(p)[0]?.s||p.sizes[0]?.s||"One size";
+const art=p=>p.image?'<img loading="lazy" src="'+escapeHTML(p.image)+'" alt="'+escapeHTML(p.name)+'">':'<div class="placeholder" aria-hidden="true">'+escapeHTML((p.brand||p.name||"DV").split(/\s+/).map(x=>x[0]).join("").slice(0,3))+'</div>';
+
+function render(){
+  let list=Store.filterProducts(Store.searchProducts(products,$("search").value),{category});
+  list=Store.sortProducts(list,$("sort").value==="low"?"price-low":$("sort").value==="high"?"price-high":"newest");
+  $("countLabel").textContent=list.length+" pieces available";
+  $("grid").innerHTML=list.length?list.map(p=>{
+    const size=chosen(p),inBag=bag.includes(Store.bagKey(p.id,size));
+    return '<article class="card"><div class="photo">'+art(p)+'<span class="condition">'+escapeHTML(p.condition||"Curated")+'</span></div><div class="productinfo"><div class="brand">'+escapeHTML(p.brand||"Selected")+'</div><div class="name">'+escapeHTML(p.name)+'</div><div class="size-row">'+p.sizes.map(z=>'<button class="size '+(z.s===size?"selected":"")+'" data-size="'+escapeHTML(z.s)+'" data-id="'+escapeHTML(p.id)+'" '+(!z.q?"disabled":"")+'>'+escapeHTML(z.s)+'</button>').join("")+'</div><div class="price-row"><span class="price">'+money(p.price)+'</span>'+(p.compareAt>p.price?'<span class="was">'+money(p.compareAt)+'</span>':"")+'</div><button class="add '+(inBag?"in":"")+'" data-add="'+escapeHTML(p.id)+'">'+(inBag?"Remove from bag":"Add to bag")+'</button></div></article>';
+  }).join(""):'<p class="empty">No pieces match that search. Try another category or keyword.</p>';
+  renderBag();
+}
+
+function persist(){bag=Store.writeBag(bag,"vc-liquid-bag")}
+function renderBag(){
+  bag=Store.cleanBag(bag,products);persist();
+  const totals=Store.bagTotals(bag,products,shipping);
+  const lines=totals.lines;
+  $("bagCount").textContent=bag.length;$("drawerCount").textContent=bag.length;
+  $("bagItems").innerHTML=lines.length?lines.map(line=>'<div class="bagitem"><div class="thumb">'+escapeHTML((line.product.brand||"DV").slice(0,2).toUpperCase())+'</div><div><b>'+escapeHTML(line.product.name)+'</b><div style="color:#8f99a2;margin-top:5px">Size '+escapeHTML(line.size)+'</div><button class="remove" data-remove="'+escapeHTML(line.product.id)+'" data-rsize="'+escapeHTML(line.size)+'">Remove</button></div><b>'+money(line.price)+'</b></div>').join(""):'<p class="empty">Your bag is empty.<br>Find something worth keeping.</p>';
+  $("summary").innerHTML='<div class="summaryline"><span>Subtotal</span><b>'+money(totals.subtotal)+'</b></div><div class="summaryline"><span>Shipping</span><b>'+(totals.subtotal?(totals.shipping?money(totals.shipping):"Free"):"—")+'</b></div><div class="summaryline" style="font-size:15px;color:#fff"><b>Total</b><b>'+money(totals.total)+'</b></div><button class="checkout" id="checkout" '+(!lines.length?"disabled":"")+'>Secure checkout</button><p id="checkoutMsg" style="color:#9ba4ad;font-size:11px;line-height:1.5"></p>';
+}
+function toast(message){$("toast").textContent=message;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),1800)}
+
+$("filters").addEventListener("click",e=>{
+  const button=e.target.closest("[data-cat]");if(!button)return;
+  category=button.dataset.cat;
+  document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===button));
+  render();
+});
+$("search").addEventListener("input",render);
+$("sort").addEventListener("change",render);
+$("searchFocus").onclick=()=>$("search").focus();
+$("grid").addEventListener("click",e=>{
+  const size=e.target.closest("[data-size]");
+  if(size){selected[size.dataset.id]=size.dataset.size;render();return}
+  const add=e.target.closest("[data-add]");
+  if(!add)return;
+  const product=products.find(p=>p.id===add.dataset.add);if(!product)return;
+  const key=Store.bagKey(product.id,chosen(product));
+  if(bag.includes(key))bag=bag.filter(item=>item!==key);
+  else bag=Store.addToBag(bag,product,chosen(product));
+  persist();render();toast(bag.includes(key)?"Added to bag":"Removed from bag");
+});
+$("openBag").onclick=()=>{$("drawerWrap").classList.add("open");$("drawerWrap").setAttribute("aria-hidden","false")};
+function closeBag(){$("drawerWrap").classList.remove("open");$("drawerWrap").setAttribute("aria-hidden","true")}
+$("closeBag").onclick=closeBag;$("scrim").onclick=closeBag;
+$("bagItems").addEventListener("click",e=>{
+  const button=e.target.closest("[data-remove]");if(!button)return;
+  const key=Store.bagKey(button.dataset.remove,button.dataset.rsize);
+  bag=bag.filter(item=>item!==key);render();
+});
+$("summary").addEventListener("click",async e=>{
+  if(e.target.id!=="checkout")return;
+  const button=e.target,message=$("checkoutMsg");
+  button.disabled=true;button.textContent="Opening checkout…";
+  try{location.href=await Store.startCheckout(bag)}
+  catch(error){message.textContent=error.message||"Checkout is not available.";button.disabled=false;button.textContent="Secure checkout"}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeBag()});
+
+async function load(){
+  const result=await Store.loadStore({fallback:DEMO});
+  products=result.products;shipping=result.shipping;feedSource=result.source;
+  render();
+  if(feedSource==="demo")console.info("Vault City preview is using sample products; connect the DripVault API for live inventory.");
+}
+$("year").textContent=new Date().getFullYear();
+load();
 </script>
 </body>
 </html>
