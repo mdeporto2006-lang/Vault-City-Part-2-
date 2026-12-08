@@ -50,3 +50,16 @@ The engine is compatible with the DripVault-style product contract:
 A standalone Vault City preview uses demo fallback data unless a compatible API is provided under that deployment's origin. Live inventory and payments are not automatically connected to the DripVault app. The server must validate current product, size, stock, and price before checkout; client-side validation is not sufficient.
 
 The original DripVault repository is not modified by this project.
+
+
+## Backend foundation (V1)
+
+The first backend scaffold uses Vercel Functions with Supabase Postgres/Auth:
+
+- `api/health.js`: configuration health check.
+- `api/products.js`: public published catalog feed plus owner-authenticated product CRUD.
+- `supabase/schema.sql`: multi-store schema and row-level security policies.
+- `.env.example`: required server-side environment variables.
+- `BACKEND_SETUP.md`: setup, first-store, and verification instructions.
+
+**This is scaffolded, not yet live-connected.** A Supabase project must be created, the SQL applied, and the three Supabase environment variables added to Vercel before the API can serve cloud data. Studio's current product manager still saves locally; cloud sync, image hosting, and payment/order processing are separate milestones.
