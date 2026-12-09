@@ -1,0 +1,13 @@
+export default function handler(req, res) {
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  if (req.method !== "GET") {
+    res.setHeader("Allow", "GET");
+    return res.status(405).end(JSON.stringify({ error: "Method not allowed." }));
+  }
+  const url = process.env.SUPABASE_URL?.replace(/\\/$/, "");
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (!url || !anonKey) return res.status(503).end(JSON.stringify({ error: "Authentication is not configured." }));
+  return res.status(200).end(JSON.stringify({ supabaseUrl: url, anonKey }));
+}
