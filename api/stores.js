@@ -21,7 +21,7 @@ const config = () => {
 };
 
 async function authenticate(req) {
-  const match = String(req.headers.authorization || "").match(/^Bearer\\s+(.+)$/i);
+  const match = String(req.headers.authorization || "").match(/^Bearer\s+(.+)$/i);
   if (!match) return null;
   const { url, anon } = config();
   const response = await fetch(url + "/auth/v1/user", {
