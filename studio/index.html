@@ -167,4 +167,5 @@ $("reset").addEventListener("click",()=>{localStorage.removeItem("vc-studio-sett
 $("export").addEventListener("click",()=>{const data={theme:selected,...getSettings(),exportedAt:new Date().toISOString()};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="vault-city-brand-settings.json";a.click();URL.revokeObjectURL(url);setStatus("Brand settings exported.")});
 try{const saved=JSON.parse(localStorage.getItem("vc-studio-settings")||"null");if(saved){fields.forEach(id=>{if(saved[id]!==undefined)$(id).value=saved[id]});if(saved.theme){selected=saved.theme;document.querySelectorAll(".theme").forEach(b=>b.classList.toggle("active",b.dataset.path===selected));$("previewTitle").textContent=[...document.querySelectorAll(".theme")].find(b=>b.dataset.path===selected)?.querySelector("strong")?.textContent||"STOREFRONT";$("previewPath").textContent=selected;$("preview").src=selected}}}catch{}
 </script>
+<script src="/studio/cloud.js"></script>
 </body></html>
