@@ -12,7 +12,8 @@ const send = (res, status, data) => {
 };
 
 const config = () => {
-  const url = process.env.SUPABASE_URL?.replace(/\\/$/, "");
+  const rawUrl = process.env.SUPABASE_URL;
+  const url = rawUrl?.endsWith("/") ? rawUrl.slice(0, -1) : rawUrl;
   const anon = process.env.SUPABASE_ANON_KEY;
   const service = process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!url || !anon || !service) throw new Error("Backend is not configured.");
