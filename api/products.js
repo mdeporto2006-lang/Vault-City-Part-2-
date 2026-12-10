@@ -82,16 +82,21 @@ export default async function handler(req, res) {
     }
     const slug = storeSlug(req);
     if (req.method === "GET") {
-      if (!slug) return json(res, 400, { error: "Add ?store=<your-store-slug> or configure VC_DEFAULT_STORE_SLUG." });
-      const stores = await supabase(`/rest/v1/stores?slug=eq.${encodeURIComponent(slug)}&select=id,content,shipping,published&limit=1`);
+      if (!slug) return json(res, 400, { error: "Store slug is required." });
+      const session = await authenticate(req);
+      if (session) {
+        const owned = await supabase("/rest/v1/stores?slug=eq." + encodeURIComponent(slug) + "&owner_id=eq." + encodeURIComponent(session.user.id) + "&select=id,content,shipping,published&limit=1");
+        const store = owned?.[0];
+        if (store) {
+          const rows = await supabase("/rest/v1/products?store_id=eq." + store.id + "&select=*&order=created_at.desc");
+          return json(res, 200, { products: (rows || []).map(toEngineProduct), content: store.content || {}, shipping: store.shipping || { shipFlat: 8, freeOver: 150 }, owner: true });
+        }
+      }
+      const stores = await supabase("/rest/v1/stores?slug=eq." + encodeURIComponent(slug) + "&select=id,content,shipping,published&limit=1");
       const store = stores?.[0];
       if (!store || !store.published) return json(res, 404, { error: "Store not found." });
-      const rows = await supabase(`/rest/v1/products?store_id=eq.${store.id}&published=eq.true&select=*&order=created_at.desc`);
-      return json(res, 200, {
-        products: (rows || []).map(toEngineProduct),
-        content: store.content || {},
-        shipping: store.shipping || { shipFlat: 8, freeOver: 150 }
-      });
+      const rows = await supabase("/rest/v1/products?store_id=eq." + store.id + "&published=eq.true&select=*&order=created_at.desc");
+      return json(res, 200, { products: (rows || []).map(toEngineProduct), content: store.content || {}, shipping: store.shipping || { shipFlat: 8, freeOver: 150 } });
     }
 
     if (!["POST", "PATCH", "DELETE"].includes(req.method)) {
@@ -115,6 +120,7 @@ export default async function handler(req, res) {
       const created = await supabase("/rest/v1/products", {
         method: "POST",
         body: [{
+          ...(p.id ? { id: String(p.id).slice(0, 100) } : {}),
           store_id: store.id, n: String(p.n).slice(0, 160),
           b: String(p.b || "Independent").slice(0, 100),
           t: String(p.t || "").slice(0, 100), c: String(p.c || "Other").slice(0, 80),
