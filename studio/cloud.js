@@ -96,6 +96,12 @@
     showSelectedStore();
   }
 
+  window.VaultCityCloud = {
+    request,
+    getAccessToken: () => session?.access_token || "",
+    getSelectedStore: () => stores.find(item => item.id === $("vc-store-select").value) || stores[0] || null
+  };
+
   function showSelectedStore() {
     const store = stores.find(item => item.id === $("vc-store-select").value) || stores[0];
     if (!store) return;
