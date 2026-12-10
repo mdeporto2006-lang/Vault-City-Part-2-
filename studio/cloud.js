@@ -96,10 +96,34 @@
     showSelectedStore();
   }
 
+  async function uploadProductImage(blob, fileName) {
+    if (!session?.access_token || !session.user?.id) throw new Error("Sign in before uploading product images.");
+    if (!(blob instanceof Blob) || !blob.type.startsWith("image/")) throw new Error("Choose a valid image file.");
+    if (blob.size > 5 * 1024 * 1024) throw new Error("Images must be 5 MB or smaller.");
+    const store = stores.find(item => item.id === $("vc-store-select").value) || stores[0];
+    if (!store) throw new Error("Create or select a cloud store first.");
+    const safeName = String(fileName || "product-image").replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 100);
+    const path = [session.user.id, store.id, Date.now() + "-" + safeName].map(encodeURIComponent).join("/");
+    const response = await fetch(apiConfig.supabaseUrl + "/storage/v1/object/vc-product-images/" + path, {
+      method: "POST",
+      headers: {
+        apikey: apiConfig.anonKey,
+        Authorization: "Bearer " + session.access_token,
+        "Content-Type": blob.type,
+        "x-upsert": "true"
+      },
+      body: blob
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.message || data.error || "Image upload failed.");
+    return apiConfig.supabaseUrl + "/storage/v1/object/public/vc-product-images/" + path;
+  }
+
   window.VaultCityCloud = {
     request,
     getAccessToken: () => session?.access_token || "",
-    getSelectedStore: () => stores.find(item => item.id === $("vc-store-select").value) || stores[0] || null
+    getSelectedStore: () => stores.find(item => item.id === $("vc-store-select").value) || stores[0] || null,
+    uploadProductImage
   };
 
   function showSelectedStore() {
