@@ -43,8 +43,8 @@
  <label class="field"><span>Product image</span><input id="productImage" type="file" accept="image/*"></label><img class="imagepreview" id="imagePreview" alt="Selected product preview">
  <div class="actions"><button class="btn primary" id="addProduct">Add product</button><button class="btn" id="cancelProduct" type="button">Clear form</button></div>
  </div><div class="productlist" id="productList"><div class="productempty">Your catalog is empty. Add your first product above.</div></div>
- <div class="actions" style="margin-top:10px"><button class="btn" id="exportProducts">Export catalog JSON</button><button class="btn" id="clearProducts">Clear catalog</button></div>
- <p class="note">V1 saves product records and image data locally in this browser. It does not yet sync to DripVault, a database, or customer-facing storefronts.</p></section>
+ <div class="actions" style="margin-top:10px"><button class="btn primary" id="syncCloudProducts">Sync to cloud</button><button class="btn" id="loadCloudProducts">Load cloud catalog</button></div><div class="actions" style="margin-top:8px"><button class="btn" id="exportProducts">Export catalog JSON</button><button class="btn" id="clearProducts">Clear catalog</button></div>
+ <p class="note">Products save locally and can sync to your selected Vault City cloud store. Product images remain local for now; cloud sync sends product details and stock only.</p></section>
  <section class="section"><div class="eyebrow">05 / Page structure</div><h2>Arrange your sections</h2><p class="note">Hide sections or move them up and down in the preview. These edits are currently visual and browser-local.</p><div class="sectionlist" id="sectionList"><p class="note">Choose a theme to load its sections.</p></div></section>
  <section class="section"><div class="eyebrow">06 / Your work</div><div class="actions"><button class="btn primary" id="save">Save settings</button><button class="btn" id="reset">Reset</button></div><p class="note">Settings and section visibility/order are preview-only in this browser. They do not yet rewrite or publish the selected template.</p><button class="btn full" id="export">Export brand settings (.json)</button><div class="status" id="status" aria-live="polite"></div></section>
 </aside>
@@ -98,6 +98,50 @@ $("cancelProduct").addEventListener("click",clearProductForm);
 $("clearProducts").addEventListener("click",()=>{if(!products.length)return;if(confirm("Clear every locally saved product?")){products=[];saveProducts();clearProductForm()}});
 $("exportProducts").addEventListener("click",()=>{const blob=new Blob([JSON.stringify({version:1,products},null,2)],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="vault-city-product-catalog.json";a.click();URL.revokeObjectURL(url);setStatus("Product catalog exported.")});
 renderProducts();
+
+async function cloudRequest(path,options={}){
+ const cloud=window.VaultCityCloud;
+ if(!cloud?.request)throw new Error("Cloud account is still connecting. Refresh Studio and try again.");
+ const store=cloud.getSelectedStore();
+ if(!store)throw new Error("Create or select a cloud store first.");
+ return cloud.request(path+(path.includes("?")?"&":"?")+"store="+encodeURIComponent(store.slug),{
+  ...options,headers:{...(options.headers||{}),Authorization:"Bearer "+cloud.getAccessToken()}
+ });
+}
+function toCloudProduct(p){
+ return {id:p.id,n:p.name,b:p.brand||"Independent",t:"",c:p.category||"Other",cond:"Pre-owned",p:Number(p.price),img:"",sizes:[{s:p.size||"One size",q:Number(p.stock)||0}],published:false};
+}
+$("syncCloudProducts").addEventListener("click",async()=>{
+ const button=$("syncCloudProducts");button.disabled=true;setStatus("Syncing products to your cloud store…");
+ try{
+  const remote=await cloudRequest("/api/products");
+  const existing=new Map((remote.products||[]).map(p=>[p.id,p]));
+  let created=0,updated=0;
+  for(const product of products){
+   const payload=toCloudProduct(product);
+   if(existing.has(product.id)){
+    await cloudRequest("/api/products?id="+encodeURIComponent(product.id),{method:"PATCH",body:JSON.stringify(payload)});
+    updated++;
+   }else{
+    await cloudRequest("/api/products",{method:"POST",body:JSON.stringify(payload)});
+    created++;
+   }
+  }
+  setStatus("Cloud sync complete: "+created+" added, "+updated+" updated. Product images remain on this device.");
+ }catch(error){setStatus("Cloud sync failed: "+error.message)}
+ finally{button.disabled=false}
+});
+$("loadCloudProducts").addEventListener("click",async()=>{
+ const button=$("loadCloudProducts");button.disabled=true;setStatus("Loading your cloud catalog…");
+ try{
+  const data=await cloudRequest("/api/products");
+  const remote=(data.products||[]).map(p=>({id:p.id,name:p.n,brand:p.b||"Independent",category:p.c||"Other",price:Number(p.p),stock:(p.sizes||[]).reduce((sum,x)=>sum+Number(x.q||0),0),size:(p.sizes||[]).map(x=>x.s).filter(Boolean).join(", ")||"One size",image:""}));
+  const localImages=new Map(products.map(p=>[p.id,p.image||""]));
+  products=remote.map(p=>({...p,image:localImages.get(p.id)||""}));
+  saveProducts();setStatus("Loaded "+products.length+" products from your cloud store. Local images were retained where IDs matched.");
+ }catch(error){setStatus("Cloud load failed: "+error.message)}
+ finally{button.disabled=false}
+});
 
 function inject(){
  const doc=$("preview").contentDocument;
